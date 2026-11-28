@@ -6,7 +6,7 @@
 
 import {
   HEADLINES, GDP_GROWTH, GDP_NOMINAL, POPULATION_SERIES, RELEASES,
-  POVERTY_SERIES, TPT_SERIES,
+  POVERTY_SERIES, TPT_SERIES, PROVINCES, PROVINCE_SOURCE,
 } from './data.js';
 import { lineChart, barChart } from './charts.js';
 
@@ -44,6 +44,8 @@ function statCard(h) {
 }
 
 function renderOverview(el) {
+  const provTotal = PROVINCES.reduce((s, p) => s + p.pop, 0);
+  const provShare = (provTotal / 284.67 * 100).toFixed(1);
   el.innerHTML = `
   <div class="page-head">
     <div class="kicker">Indonesia · Updated 28 November 2026</div>
@@ -56,6 +58,20 @@ function renderOverview(el) {
 
   <div class="grid cols-3">
     ${HEADLINES.map(statCard).join('')}
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="card-head"><h2>The provinces at a glance</h2>
+      <a href="#/regions">Regions →</a></div>
+    <p class="sub">The ten largest provinces hold ${provTotal.toFixed(1)} million people —
+      ${provShare}% of Indonesia. Population in millions, with each province's
+      share of the national total.</p>
+    <div class="mini-grid prov">
+      ${PROVINCES.map((p, i) => `<div class="mini"><div class="m-name">${i + 1} · ${p.name}</div>
+        <div class="m-value">${p.pop.toFixed(1)}m</div>
+        <div class="m-note">${p.share.toFixed(1)}% of Indonesia</div></div>`).join('')}
+    </div>
+    <div class="src">Source: <b>${PROVINCE_SOURCE}</b> · mid-2025</div>
   </div>
 
   <div class="grid main" style="margin-top:16px">

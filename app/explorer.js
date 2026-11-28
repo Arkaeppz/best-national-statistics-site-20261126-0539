@@ -7,6 +7,13 @@ import { EXPLORER } from './data.js';
 import { barChart } from './charts.js';
 import { num } from './format.js';
 
+// Short names for the quick-pick chips (the select keeps the full names).
+const SHORT = {
+  gdp: 'GDP growth', inflation: 'Inflation', poverty: 'Poverty',
+  unemployment: 'Unemployment', hdi: 'HDI', population: 'Population',
+  exports: 'Exports',
+};
+
 export function renderExplorer(el) {
   el.innerHTML = `
   <div class="page-head">
@@ -27,6 +34,9 @@ export function renderExplorer(el) {
         <div class="hint">Defaults to the poverty rate — the series with the most points.</div>
       </div>
     </div>
+    <div class="chips" id="ex-chips" role="group" aria-label="Indicators">
+      ${EXPLORER.map((x) => `<button type="button" class="chip" data-id="${x.id}">${SHORT[x.id]}</button>`).join('')}
+    </div>
     <div id="ex-output"></div>
   </div>
 
@@ -43,6 +53,11 @@ export function renderExplorer(el) {
 
   const select = el.querySelector('#ex-indicator');
   const output = el.querySelector('#ex-output');
+  const chips = el.querySelectorAll('#ex-chips .chip');
+
+  function fmt(v, unit) {
+    return num(v, 2) + (unit === '%' ? '%' : ' ' + unit);
+  }
 
   function draw() {
     const ind = EXPLORER.find((x) => x.id === select.value) || EXPLORER[0];
@@ -52,11 +67,26 @@ export function renderExplorer(el) {
     const first = ind.series[0];
     const last = ind.series[ind.series.length - 1];
     const change = last.value - first.value;
+    chips.forEach((c) => c.classList.toggle('active', c.dataset.id === ind.id));
     output.innerHTML = `
       <div class="card-head"><h2>${ind.name}</h2>
         <span class="pill ${change <= 0 && ind.id !== 'gdp' ? 'green' : 'navy'}">${first.year} ${num(first.value, 2)} → ${last.year} ${num(last.value, 2)}</span></div>
       <p class="sub">Change over the series: <b>${change > 0 ? '+' : ''}${num(change, 2)} ${ind.unit}</b>.
         Latest value: <b>${num(last.value, 2)}${ind.unit === '%' ? '%' : ' ' + ind.unit}</b> (${last.year}).</p>
+      <div class="mini-grid exstats">
+        <div class="mini"><div class="m-name">Latest</div>
+          <div class="m-value">${fmt(last.value, ind.unit)}</div>
+          <div class="m-note">${last.year}</div></div>
+        <div class="mini"><div class="m-name">First in series</div>
+          <div class="m-value">${fmt(first.value, ind.unit)}</div>
+          <div class="m-note">${first.year}</div></div>
+        <div class="mini"><div class="m-name">Change</div>
+          <div class="m-value">${change > 0 ? '+' : ''}${num(change, 2)}${ind.unit === '%' ? '%' : ''}</div>
+          <div class="m-note">since ${first.year}</div></div>
+        <div class="mini"><div class="m-name">Series</div>
+          <div class="m-value">${ind.series.length} points</div>
+          <div class="m-note">${first.year} – ${last.year}</div></div>
+      </div>
       ${barChart(points)}
       <table style="margin-top:8px"><thead><tr><th>Period</th><th class="num">Value</th></tr></thead>
       <tbody>
@@ -67,5 +97,9 @@ export function renderExplorer(el) {
   }
 
   select.addEventListener('change', draw);
+  chips.forEach((c) => c.addEventListener('click', () => {
+    select.value = c.dataset.id;
+    draw();
+  }));
   draw();
 }
