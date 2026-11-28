@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NusaStat — Indonesia in numbers</title>
+<meta name="description" content="NusaStat is Indonesia's statistics in one place: population, GDP, inflation, jobs, trade, poverty and the provinces — every figure with its BPS source and year, charts you can read at a glance, and a data explorer. Works offline.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#/">Nusa<b>Stat</b><small>Indonesia in numbers</small></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#/" data-route="">Overview</a>
+      <a href="#/population" data-route="population">Population</a>
+      <a href="#/economy" data-route="economy">Economy</a>
+      <a href="#/prices" data-route="prices">Prices</a>
+      <a href="#/labour" data-route="labour">Labour</a>
+      <a href="#/regions" data-route="regions">Regions</a>
+      <a href="#/explorer" data-route="explorer">Explorer</a>
+      <a href="#/sources" data-route="sources">Sources</a>
+    </nav>
+  </div>
+</header>
+<main id="view" class="wrap"></main>
+<footer>
+  <div class="rule">
+    <b>NusaStat</b> — an independent reading of Indonesia's official statistics.
+    Every figure on this site comes from a published release of <b>BPS —
+    Statistics Indonesia</b> (or a BPS figure relayed by the Ministry of
+    Finance / Bank Indonesia), and every figure carries its source and year.
+    NusaStat is not affiliated with BPS. Built as plain static files; works
+    offline, no account, no tracking.
+  </div>
+</footer>
+</body>
+</html>
